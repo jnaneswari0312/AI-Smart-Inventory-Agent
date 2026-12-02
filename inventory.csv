@@ -1,0 +1,7 @@
+product_id,product_name,stock,sales_per_day,reorder_level,lead_time
+101,Laptop,20,5,10,5
+102,Mouse,8,4,15,5
+103,Keyboard,30,2,10,5
+104,Headphones,5,3,12,5
+105,Monitor,15,2,8,5
+106,Printer,3,2,10,5
