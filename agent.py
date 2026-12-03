@@ -3,21 +3,32 @@ import os
 from pathlib import Path
 from typing import TypedDict
 
+import streamlit as st
 from dotenv import load_dotenv
 from langchain_groq import ChatGroq
 from langgraph.graph import StateGraph, START, END
 from tools import analyze_inventory
 
-# Load API key from .env file
+
+# Load API key from .env file (local environment)
 env_path = Path(__file__).resolve().parent / ".env"
 load_dotenv(dotenv_path=env_path)
 
+# Get API key from environment or Streamlit Cloud Secrets
 api_key = os.getenv("GROQ_API_KEY")
 
 if not api_key:
+    try:
+        api_key = st.secrets.get("GROQ_API_KEY")
+    except Exception:
+        api_key = None
+
+if not api_key:
     raise ValueError(
-        "GROQ_API_KEY not found. Check your .env file."
+        "GROQ_API_KEY not found. Add it to Streamlit Cloud Secrets "
+        "or your local .env file."
     )
+
 
 # Initialize Groq LLM
 llm = ChatGroq(
