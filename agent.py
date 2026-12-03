@@ -10,23 +10,25 @@ from langgraph.graph import StateGraph, START, END
 from tools import analyze_inventory
 
 
-# Load API key from .env file (local environment)
+# Load local .env file
 env_path = Path(__file__).resolve().parent / ".env"
 load_dotenv(dotenv_path=env_path)
 
-# Get API key from environment or Streamlit Cloud Secrets
+# Get API key from environment
 api_key = os.getenv("GROQ_API_KEY")
 
+# Get API key from Streamlit Cloud Secrets if not found
 if not api_key:
     try:
-        api_key = st.secrets.get("GROQ_API_KEY")
+        api_key = st.secrets["GROQ_API_KEY"]
     except Exception:
         api_key = None
 
-if not api_key:
+# Check API key
+if not api_key or not api_key.strip():
     raise ValueError(
-        "GROQ_API_KEY not found. Add it to Streamlit Cloud Secrets "
-        "or your local .env file."
+        "GROQ_API_KEY not found. Please check your "
+        "Streamlit Cloud Secrets or local .env file."
     )
 
 
@@ -34,7 +36,7 @@ if not api_key:
 llm = ChatGroq(
     model="openai/gpt-oss-120b",
     temperature=0.2,
-    api_key=api_key
+    api_key=api_key.strip()
 )
 
 
@@ -44,6 +46,7 @@ class AgentState(TypedDict):
     answer: str
 
 
+# Inventory analysis node
 def analyze_node(state):
     df = analyze_inventory()
     report = df.to_string(index=False)
@@ -51,6 +54,7 @@ def analyze_node(state):
     return {"inventory_report": report}
 
 
+# AI analysis node
 def ai_node(state):
     prompt = f"""
 You are an AI Smart Inventory and Stock-Out Prevention Agent.
@@ -85,6 +89,7 @@ graph.add_edge("ai_analysis", END)
 agent = graph.compile()
 
 
+# Run AI inventory agent
 def run_agent(question):
     result = agent.invoke({
         "question": question,
